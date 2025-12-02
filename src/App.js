@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import "./App.css";
 
 const API_BASE_URL =
-  process.env.REACT_APP_API_BASE_URL || "http://localhost:8000";
+  process.env.REACT_APP_API_BASE_URL ||
+  "https://economy-news-backend.onrender.com"; // ← 기본값을 Render URL로
 
+console.log("API_BASE_URL in build:", API_BASE_URL);
 
 // 저장 기능 ON/OFF 플래그
 // - 기본값: true (환경변수 안 넣으면 true)
@@ -131,7 +133,9 @@ function App() {
         const res = await fetch(url);
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.detail || "뉴스를 불러오는 중 오류가 발생했습니다.");
+          throw new Error(
+            errData.detail || "뉴스를 불러오는 중 오류가 발생했습니다."
+          );
         }
 
         const data = await res.json();
@@ -163,7 +167,8 @@ function App() {
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
           throw new Error(
-            errData.detail || "TOP 헤드라인을 불러오는 중 오류가 발생했습니다."
+            errData.detail ||
+              "TOP 헤드라인을 불러오는 중 오류가 발생했습니다."
           );
         }
 
