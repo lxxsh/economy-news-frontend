@@ -289,6 +289,40 @@ function App() {
     }
   };
 
+  // ✅ 저장된 뉴스 삭제
+  const handleDeleteSavedNews = async (id) => {
+    if (!FEATURE_SAVE_ENABLED) return;
+
+    const ok = window.confirm("정말 이 뉴스를 삭제하시겠습니까?");
+    if (!ok) return;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/saved-news/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(
+          errData.detail || "삭제 중 오류가 발생했습니다."
+        );
+      }
+
+      // 응답은 { status: "ok" } 형태
+      await res.json();
+
+      // 프론트 상태에서 바로 제거
+      setSavedItems((prev) => prev.filter((item) => item.id !== id));
+      setSavedMeta((prev) => ({
+        ...prev,
+        total_count: prev.total_count > 0 ? prev.total_count - 1 : 0,
+      }));
+    } catch (err) {
+      console.error(err);
+      alert("삭제 실패: " + err.message);
+    }
+  };
+
   const renderSourceLabel = (source) => {
     if (source === "bbc") return "BBC";
     if (source === "reuters") return "Reuters";
@@ -656,6 +690,12 @@ function App() {
                             원문 보기
                           </a>
                         )}
+                        <button
+                          className="btn-secondary btn-delete"
+                          onClick={() => handleDeleteSavedNews(news.id)}
+                        >
+                          삭제
+                        </button>
                       </footer>
                     </article>
                   ))}
