@@ -1,11 +1,26 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 
-const API_BASE_URL =
-  process.env.REACT_APP_API_BASE_URL ||
-  "https://economy-news-backend.onrender.com"; // ← 기본값을 Render URL로
+// 환경에 따라 API_BASE_URL 결정 함수
+function getApiBaseUrl() {
+  // 1) .env 에서 직접 지정한 값이 있으면 최우선
+  if (process.env.REACT_APP_API_BASE_URL) {
+    return process.env.REACT_APP_API_BASE_URL;
+  }
 
-console.log("API_BASE_URL in build:", API_BASE_URL);
+  // 2) 호스트가 localhost / 127.0.0.1 이면 로컬 백엔드 사용
+  if (
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+  ) {
+    return "http://localhost:8000";
+  }
+
+  // 3) 그 외(배포본 등)는 Render 백엔드 사용
+  return "https://economy-news-backend.onrender.com";
+}
+
+const API_BASE_URL = getApiBaseUrl();
 
 // 저장 기능 ON/OFF 플래그
 // - 기본값: true (환경변수 안 넣으면 true)
